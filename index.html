@@ -7,12 +7,12 @@
   <title>Arpeggio140 — ELDRAZI-17</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131823;
-      --panel-soft: #1a2130;
-      --border: #263147;
-      --text: #eef2ff;
-      --muted: #8b98b8;
+      --bg: #050507;
+      --panel: #0d0e12;
+      --panel-soft: #14161c;
+      --border: #232730;
+      --text: #f4f4f6;
+      --muted: #9498a6;
       --accent: #6366f1;
       --accent-glow: rgba(99, 102, 241, 0.35);
       --cyan: #22d3ee;
@@ -31,7 +31,7 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #151d30 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top, #121318 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
       padding: 24px;
@@ -58,7 +58,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
 
     .brand {
@@ -181,6 +181,31 @@
     .control-pill input[type="range"] {
       width: 90px;
       accent-color: var(--cyan);
+    }
+
+    .tuning-input {
+      width: 68px;
+      background: var(--bg);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+    }
+
+    .tuning-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.25);
+    }
+
+    .tuning-unit {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
     .tempo-val {
@@ -314,7 +339,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #cbd5e1;
+      color: #e2e4ea;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -539,7 +564,7 @@
     .measure-card.active {
       border-color: var(--cyan);
       box-shadow: 0 0 22px rgba(34, 211, 238, 0.22);
-      background: #1e273a;
+      background: #1b1e26;
     }
 
     .measure-top {
@@ -617,6 +642,12 @@
       <div class="transport">
         <button id="playBtn" class="btn-play">▶ Lecture</button>
         <button id="endingBtn" class="btn-ending" disabled>🏁 Ending</button>
+
+        <div class="control-pill" title="Fréquence de référence du La4 (420 à 460 Hz)">
+          <label for="tuningInput">Diapason (La)</label>
+          <input id="tuningInput" class="tuning-input" type="number" min="420" max="460" step="0.1" value="440" />
+          <span class="tuning-unit">Hz</span>
+        </div>
 
         <div class="control-pill">
           <label for="tempoSlider">Tempo</label>
@@ -803,6 +834,7 @@
               <option value="same_octave">Continu — Même hauteur</option>
               <option value="electro_offbeat">Électro — Contretemps bondissant</option>
               <option value="sustained">Posée — Note tenue par mesure</option>
+              <option value="dotted_332">Syncopée — Noire pointée · Noire pointée · Noire</option>
             </select>
           </div>
 
@@ -1026,10 +1058,10 @@
         { root: 7,  octave: 3, quality: "major" }
       ],
       get_lucky: [
-        { root: 11, octave: 2, quality: "minor" }, // Si mineur (Grave)
-        { root: 2,  octave: 3, quality: "major" }, // Ré majeur (Médium)
-        { root: 6,  octave: 3, quality: "minor" }, // Fa# mineur (Médium)
-        { root: 4,  octave: 3, quality: "major" }  // Mi majeur (Médium)
+        { root: 11, octave: 2, quality: "minor" },
+        { root: 2,  octave: 3, quality: "major" },
+        { root: 6,  octave: 3, quality: "minor" },
+        { root: 4,  octave: 3, quality: "major" }
       ]
     };
 
@@ -1064,6 +1096,7 @@
 
     const playBtn = document.getElementById("playBtn");
     const endingBtn = document.getElementById("endingBtn");
+    const tuningInput = document.getElementById("tuningInput");
     const tempoSlider = document.getElementById("tempoSlider");
     const tempoVal = document.getElementById("tempoVal");
     const masterVol = document.getElementById("masterVol");
@@ -1116,8 +1149,35 @@
     const kickVolSlider = document.getElementById("kickVolSlider");
     const kickVolVal = document.getElementById("kickVolVal");
 
+    let referenceA4 = 440;
+
+    function getValidA4() {
+      const val = parseFloat(tuningInput.value);
+      if (isNaN(val)) return referenceA4;
+      return Math.min(460, Math.max(420, val));
+    }
+
+    tuningInput.addEventListener("input", () => {
+      const val = parseFloat(tuningInput.value);
+      if (!isNaN(val) && val >= 420 && val <= 460) {
+        referenceA4 = val;
+      }
+    });
+
+    tuningInput.addEventListener("change", () => {
+      const clamped = getValidA4();
+      referenceA4 = clamped;
+      tuningInput.value = clamped;
+    });
+
+    tuningInput.addEventListener("blur", () => {
+      const clamped = getValidA4();
+      referenceA4 = clamped;
+      tuningInput.value = clamped;
+    });
+
     function midiToFreq(midi) {
-      return 440 * Math.pow(2, (midi - 69) / 12);
+      return referenceA4 * Math.pow(2, (midi - 69) / 12);
     }
 
     function midiToSimpleNoteName(midi) {
@@ -1742,48 +1802,74 @@
       }
 
       const bassPattern = bassPatternSelect.value;
-      const bassNotesPerBar = bassPattern === "sustained" ? 1 : parseInt(bassSubSelect.value, 10);
-      const bassIntervalTicks = TICKS_PER_BAR / bassNotesPerBar;
+      const bassBaseOct = parseInt(bassBaseOctaveSelect.value, 10);
+      const lowBaseMidi = (bassBaseOct + 1) * 12 + measure.root;
 
-      if (tickInBar % bassIntervalTicks === 0) {
-        const bassStep = tickInBar / bassIntervalTicks;
-        const bassDur = secondsPerBar / bassNotesPerBar;
-        const bassBaseOct = parseInt(bassBaseOctaveSelect.value, 10);
-        const lowBaseMidi = (bassBaseOct + 1) * 12 + measure.root;
-
-        let bassMidi = lowBaseMidi;
-        let shouldPlay = true;
-        let registerTag = "Grave";
-
-        if (bassPattern === "electro_octave") {
-          const isHigh = bassStep % 2 === 1;
-          bassMidi = isHigh ? lowBaseMidi + 12 : lowBaseMidi;
-          registerTag = isHigh ? "Aiguë" : "Grave";
-        } else if (bassPattern === "same_octave") {
-          bassMidi = lowBaseMidi;
-          registerTag = "Grave";
-        } else if (bassPattern === "electro_offbeat") {
-          if (bassStep % 2 === 0) {
-            shouldPlay = false;
+      if (bassPattern === "dotted_332") {
+        // 3 croches (Noire pointée) + 3 croches (Noire pointée) + 2 croches (Noire) = 8 croches (12 ticks par croche)
+        const dottedSchedule = [
+          { tick: 0,  eighths: 3, tag: "Noire pt. 1" },
+          { tick: 36, eighths: 3, tag: "Noire pt. 2" },
+          { tick: 72, eighths: 2, tag: "Noire" }
+        ];
+        const hit = dottedSchedule.find(item => tickInBar === item.tick);
+        if (hit) {
+          const eighthDur = secondsPerBar / 8;
+          const noteDur = eighthDur * hit.eighths;
+          if (bassEnable.checked) {
+            playBassNote(lowBaseMidi, time, noteDur * 0.9);
+            const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+            setTimeout(() => {
+              if (!isPlaying || endingTriggered) return;
+              document.getElementById("currentBassBadge").textContent =
+                `${midiToSimpleNoteName(lowBaseMidi)} (${hit.tag})`;
+            }, delayMs);
           } else {
-            bassMidi = lowBaseMidi + 12;
-            registerTag = "Aiguë";
+            document.getElementById("currentBassBadge").textContent = "Désactivée";
           }
-        } else if (bassPattern === "sustained") {
-          bassMidi = lowBaseMidi;
-          registerTag = "Tenue";
         }
+      } else {
+        const bassNotesPerBar = bassPattern === "sustained" ? 1 : parseInt(bassSubSelect.value, 10);
+        const bassIntervalTicks = TICKS_PER_BAR / bassNotesPerBar;
 
-        if (shouldPlay && bassEnable.checked) {
-          playBassNote(bassMidi, time, bassDur * 0.88);
-          const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
-          setTimeout(() => {
-            if (!isPlaying || endingTriggered) return;
-            document.getElementById("currentBassBadge").textContent =
-              `${midiToSimpleNoteName(bassMidi)} (${registerTag})`;
-          }, delayMs);
-        } else if (!bassEnable.checked) {
-          document.getElementById("currentBassBadge").textContent = "Désactivée";
+        if (tickInBar % bassIntervalTicks === 0) {
+          const bassStep = tickInBar / bassIntervalTicks;
+          const bassDur = secondsPerBar / bassNotesPerBar;
+
+          let bassMidi = lowBaseMidi;
+          let shouldPlay = true;
+          let registerTag = "Grave";
+
+          if (bassPattern === "electro_octave") {
+            const isHigh = bassStep % 2 === 1;
+            bassMidi = isHigh ? lowBaseMidi + 12 : lowBaseMidi;
+            registerTag = isHigh ? "Aiguë" : "Grave";
+          } else if (bassPattern === "same_octave") {
+            bassMidi = lowBaseMidi;
+            registerTag = "Grave";
+          } else if (bassPattern === "electro_offbeat") {
+            if (bassStep % 2 === 0) {
+              shouldPlay = false;
+            } else {
+              bassMidi = lowBaseMidi + 12;
+              registerTag = "Aiguë";
+            }
+          } else if (bassPattern === "sustained") {
+            bassMidi = lowBaseMidi;
+            registerTag = "Tenue";
+          }
+
+          if (shouldPlay && bassEnable.checked) {
+            playBassNote(bassMidi, time, bassDur * 0.88);
+            const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+            setTimeout(() => {
+              if (!isPlaying || endingTriggered) return;
+              document.getElementById("currentBassBadge").textContent =
+                `${midiToSimpleNoteName(bassMidi)} (${registerTag})`;
+            }, delayMs);
+          } else if (!bassEnable.checked) {
+            document.getElementById("currentBassBadge").textContent = "Désactivée";
+          }
         }
       }
     }
@@ -2088,7 +2174,8 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && document.activeElement.tagName !== "SELECT") {
+      const tag = document.activeElement.tagName;
+      if (e.code === "Space" && tag !== "SELECT" && tag !== "INPUT") {
         e.preventDefault();
         if (isPlaying) stopPlayback();
         else startPlayback();
