@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/x-icon" href="icone.ico" />
+  <title>Arpeggio140 — ELDRAZI-17</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-soft: #1a2130;
+      --border: #263147;
+      --text: #eef2ff;
+      --muted: #8b98b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --violet: #a855f7;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #151d30 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .studio {
+      width: 100%;
+      max-width: 1240px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* En-tête & Transport */
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      height: 44px;
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .transport {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: white;
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .btn-play:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-play.playing {
+      background: linear-gradient(135deg, var(--rose), #e11d48);
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-ending {
+      background: var(--panel-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-ending:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--emerald);
+      transform: translateY(-1px);
+    }
+
+    .btn-ending:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ending.ending-queued {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #061018;
+      border-color: var(--emerald);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+      animation: pulseEnding 1s infinite alternate;
+    }
+
+    @keyframes pulseEnding {
+      from { filter: brightness(0.95); }
+      to { filter: brightness(1.15); }
+    }
+
+    .control-pill {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .control-pill label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .control-pill input[type="range"] {
+      width: 90px;
+      accent-color: var(--cyan);
+    }
+
+    .tempo-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--cyan);
+      min-width: 64px;
+      text-align: right;
+    }
+
+    /* Indicateur 4/4 et Lecture en direct */
+    .status-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .beats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .beats-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .beat-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.1s ease;
+    }
+
+    .beat-dot.active {
+      background: var(--cyan);
+      color: #061018;
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
+      transform: scale(1.06);
+    }
+
+    .beat-dot.active.downbeat {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+    }
+
+    .live-readout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    .badge strong {
+      color: var(--cyan);
+    }
+
+    .badge.bass-badge strong {
+      color: var(--amber);
+    }
+
+    .badge.pad-badge strong {
+      color: var(--violet);
+    }
+
+    .badge.kick-badge strong {
+      color: var(--sky);
+    }
+
+    /* Grille Principale (Arpégiateur & Effets) */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .field-row span.val {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select {
+      width: 100%;
+      background: var(--panel-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Section Basse, Nappe & Kick */
+    .grid-3-mix {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 1050px) {
+      .grid-3-mix {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bass-card {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.07) 0%, var(--panel) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pad-card {
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.08) 0%, var(--panel) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kick-card {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--panel) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sub-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 560px) {
+      .sub-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .toggle-switch input.bass-chk {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .toggle-switch input.pad-chk {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--violet);
+      cursor: pointer;
+    }
+
+    .toggle-switch input.kick-chk {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: var(--panel-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      margin-top: auto;
+    }
+
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    /* Section Grille des Mesures */
+    .measures-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .measures-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .suites-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .suites-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      margin-right: 4px;
+    }
+
+    .btn-suite {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      font-size: 0.84rem;
+    }
+
+    .btn-suite:hover {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .btn-suite.active-suite {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    .measures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .measure-card {
+      background: var(--panel-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+
+    .measure-card.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.22);
+      background: #1e273a;
+    }
+
+    .measure-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .measure-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .measure-card.active .measure-num {
+      color: var(--cyan);
+    }
+
+    .chord-preview {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .measure-selects {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 6px;
+    }
+
+    .measure-selects select {
+      padding: 8px 8px;
+      font-size: 0.84rem;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 3px;
+      height: 5px;
+      margin-top: 2px;
+    }
+
+    .step-bar {
+      flex: 1;
+      background: var(--border);
+      border-radius: 3px;
+      transition: background 0.08s ease;
+    }
+
+    .step-bar.lit {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <!-- En-tête -->
+    <header>
+      <div class="brand">
+        <img src="icone.png" alt="Icône Arpeggio140" class="brand-icon" />
+        <div>
+          <h1>Arpeggio140</h1>
+          <div class="subtitle">ELDRAZI-17</div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="playBtn" class="btn-play">▶ Lecture</button>
+        <button id="endingBtn" class="btn-ending" disabled>🏁 Ending</button>
+
+        <div class="control-pill">
+          <label for="tempoSlider">Tempo</label>
+          <input id="tempoSlider" type="range" min="60" max="175" value="140" />
+          <span id="tempoVal" class="tempo-val">140 BPM</span>
+        </div>
+
+        <div class="control-pill">
+          <label for="masterVol">Master</label>
+          <input id="masterVol" type="range" min="0" max="100" value="84" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Barre de statut 4/4 -->
+    <div class="status-bar">
+      <div class="beats">
+        <span class="beats-label">Mesure 4/4</span>
+        <div class="beat-dot" id="beat-0">1</div>
+        <div class="beat-dot" id="beat-1">2</div>
+        <div class="beat-dot" id="beat-2">3</div>
+        <div class="beat-dot" id="beat-3">4</div>
+      </div>
+
+      <div class="live-readout">
+        <div class="badge">Mesure : <strong id="currentMeasureBadge">1 / 4</strong></div>
+        <div class="badge">Accord : <strong id="currentChordBadge">Ré Majeur</strong></div>
+        <div class="badge">Arpège : <strong id="currentNoteBadge">—</strong></div>
+        <div class="badge bass-badge">Basse : <strong id="currentBassBadge">—</strong></div>
+        <div class="badge pad-badge">Nappe : <strong id="currentPadBadge">—</strong></div>
+        <div class="badge kick-badge">Kick : <strong id="currentKickBadge">—</strong></div>
+      </div>
+    </div>
+
+    <!-- Panneau Arpégiateur & Effets -->
+    <div class="grid-3">
+      <!-- 1. Instrument Arpège -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🎹 1. Instrument Arpège</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row"><span>Timbre de l'arpégiateur</span></div>
+          <select id="instrumentSelect">
+            <option value="pluck" selected>Synthé Pluck Aérien</option>
+            <option value="epiano">Piano Électrique Rhodes</option>
+            <option value="harp">Harpe Céleste</option>
+            <option value="bell">Cloche Cristalline FM</option>
+            <option value="harpsichord">Clavecin Baroque</option>
+            <option value="marimba">Marimba Velouté</option>
+            <option value="supersaw">SuperSaw Trance</option>
+            <option value="flute">Flûte Synthétique Douce</option>
+            <option value="guitar">Guitare Nylon Éthérée</option>
+            <option value="organ">Orgue Électrique</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row"><span>Hauteur de base (Registre)</span></div>
+          <select id="arpBaseOctaveSelect">
+            <option value="-1">Registre Grave (-1 octave)</option>
+            <option value="0">Registre Médium (Standard)</option>
+            <option value="1" selected>Registre Aigu (+1 octave)</option>
+            <option value="2">Registre Cristallin (+2 octaves)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Brillance du son</span>
+            <span class="val" id="cutoffVal">3600 Hz</span>
+          </div>
+          <input id="cutoffSlider" type="range" min="400" max="8500" value="3600" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Résonance / Tenue des notes</span>
+            <span class="val" id="releaseVal">0.45 s</span>
+          </div>
+          <input id="releaseSlider" type="range" min="10" max="150" value="45" />
+        </div>
+      </div>
+
+      <!-- Mouvement & Rythme -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">✨ Mouvement &amp; Rythme Arpège</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row"><span>Style de rythme / motif</span></div>
+          <select id="patternSelect">
+            <option value="soar">Envolée ascendante</option>
+            <option value="wave" selected>Vague (Montée &amp; Descente)</option>
+            <option value="cascade">Cascade descendante</option>
+            <option value="pingpong">Ping-Pong large</option>
+            <option value="alternate">Alternance Fondamentale / Quinte</option>
+            <option value="random">Aléatoire harmonique</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row"><span>Cadence par mesure 4/4</span></div>
+          <select id="subdivisionSelect">
+            <option value="4">4 notes (Noires posées)</option>
+            <option value="8">8 notes (Croches fluides)</option>
+            <option value="12">12 notes (Triolets dansants)</option>
+            <option value="16" selected>16 notes (Doubles-croches rapides)</option>
+            <option value="32">32 notes (Nappe arpégée ultra-rapide)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row"><span>Étendue de l'envolée</span></div>
+          <select id="octaveSpanSelect">
+            <option value="1">Compacte (1 octave)</option>
+            <option value="2" selected>Aérienne (2 octaves)</option>
+            <option value="3">Grande envolée (3 octaves)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Volume Arpège</span>
+            <span class="val" id="arpVolVal">80 %</span>
+          </div>
+          <input id="arpVolSlider" type="range" min="0" max="100" value="80" />
+        </div>
+      </div>
+
+      <!-- Effets -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🌊 Effets (Espace &amp; Mouvement)</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Réverbération (Salle)</span>
+            <span class="val" id="reverbVal">35 %</span>
+          </div>
+          <input id="reverbSlider" type="range" min="0" max="100" value="35" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Modulation Chorus / Vibrato</span>
+            <span class="val" id="modDepthVal">25 %</span>
+          </div>
+          <input id="modDepthSlider" type="range" min="0" max="100" value="25" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Vitesse de modulation</span>
+            <span class="val" id="modRateVal">1.8 Hz</span>
+          </div>
+          <input id="modRateSlider" type="range" min="2" max="80" value="18" />
+        </div>
+
+        <button id="resetFxBtn" class="btn-reset">↺ Réinitialiser les effets (35% · 25% · 1.8 Hz)</button>
+      </div>
+    </div>
+
+    <!-- Section Basse, Nappe & Kick -->
+    <div class="grid-3-mix">
+      <!-- 2. Basse d'accompagnement (Fondamentale uniquement) -->
+      <div class="bass-card">
+        <div class="card-header">
+          <span class="card-title" style="color: var(--amber);">🔊 2. Basse (Fondamentale)</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="bassEnable" class="bass-chk" />
+            <span>Activer</span>
+          </label>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="field">
+            <div class="field-row"><span>Style de rythme</span></div>
+            <select id="bassPatternSelect">
+              <option value="electro_octave" selected>Électro — Alternance Grave / Aiguë</option>
+              <option value="same_octave">Continu — Même hauteur</option>
+              <option value="electro_offbeat">Électro — Contretemps bondissant</option>
+              <option value="sustained">Posée — Note tenue par mesure</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-row"><span>Son de basse</span></div>
+            <select id="bassTypeSelect">
+              <option value="electro_saw" selected>Basse Électro Saw</option>
+              <option value="sub_round">Sub Ronde &amp; Profonde</option>
+              <option value="moog_acid">Basse Moog Analogique</option>
+              <option value="fm_punch">Basse FM Punchy</option>
+              <option value="slap_funk">Basse Slap Funk</option>
+              <option value="reese">Basse Reese Épaisse</option>
+              <option value="upright">Contrebasse Douce</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-row"><span>Hauteur de base</span></div>
+            <select id="bassBaseOctaveSelect">
+              <option value="1" selected>Très grave</option>
+              <option value="2">Grave (Standard)</option>
+              <option value="3">Médium-grave</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-row"><span>Cadence basse</span></div>
+            <select id="bassSubSelect">
+              <option value="4">4 notes (Noires)</option>
+              <option value="8" selected>8 notes (Croches)</option>
+              <option value="16">16 notes (Doubles-croches)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Volume Basse</span>
+            <span class="val" id="bassVolVal">80 %</span>
+          </div>
+          <input id="bassVolSlider" type="range" min="0" max="100" value="80" />
+        </div>
+      </div>
+
+      <!-- 3. Nappe de soutien -->
+      <div class="pad-card">
+        <div class="card-header">
+          <span class="card-title" style="color: var(--violet);">🌌 3. Nappe de Soutien</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="padEnable" class="pad-chk" />
+            <span>Activer</span>
+          </label>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="field">
+            <div class="field-row"><span>Sonorité de la nappe</span></div>
+            <select id="padTypeSelect">
+              <option value="warm_analog" selected>Nappe Analogique Chaude</option>
+              <option value="choir">Chœur Éthéré</option>
+              <option value="strings">Cordes Orchestrales</option>
+              <option value="space_pad">Nappe Spatiale Brillante</option>
+              <option value="cathedral">Orgue de Cathédrale</option>
+              <option value="brass_soft">Cuivres Veloutés</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-row"><span>Hauteur de la nappe</span></div>
+            <select id="padOctaveSelect">
+              <option value="2">Grave (Chaleureux)</option>
+              <option value="3" selected>Médium (Équilibré)</option>
+              <option value="4">Aigu (Aérien)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Douceur d'apparition (Fondu)</span>
+            <span class="val" id="padAttackVal">0.35 s</span>
+          </div>
+          <input id="padAttackSlider" type="range" min="5" max="120" value="35" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Volume Nappe</span>
+            <span class="val" id="padVolVal">80 %</span>
+          </div>
+          <input id="padVolSlider" type="range" min="0" max="100" value="80" />
+        </div>
+      </div>
+
+      <!-- 4. Kick -->
+      <div class="kick-card">
+        <div class="card-header">
+          <span class="card-title" style="color: var(--sky);">🥁 4. Kick</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="kickEnable" class="kick-chk" />
+            <span>Activer</span>
+          </label>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="field">
+            <div class="field-row"><span>Motif de Kick</span></div>
+            <select id="kickPatternSelect">
+              <option value="four_on_floor" selected>4 temps réguliers (Électro / Pop)</option>
+              <option value="syncopated">Groove syncopé (Temps 1, 2.5, 3, 4)</option>
+              <option value="half_time">Posé (Temps 1 &amp; 3)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-row"><span>Couleur du Kick</span></div>
+            <select id="kickStyleSelect">
+              <option value="electro_punch" selected>Punchy Électro</option>
+              <option value="deep_sub">Profond &amp; Ronde</option>
+              <option value="tight_click">Sec &amp; Précis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Grave / Impact</span>
+            <span class="val" id="kickPunchVal">70 %</span>
+          </div>
+          <input id="kickPunchSlider" type="range" min="10" max="100" value="70" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Volume Kick</span>
+            <span class="val" id="kickVolVal">80 %</span>
+          </div>
+          <input id="kickVolSlider" type="range" min="0" max="100" value="80" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille des Mesures -->
+    <div class="measures-section">
+      <div class="measures-top">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span class="card-title">🎼 Progression des Mesures (Boucle 4/4)</span>
+          <div class="control-pill">
+            <label for="measureCountSelect">Mesures :</label>
+            <select id="measureCountSelect" style="width:auto; padding:5px 10px;">
+              <option value="1">1 mesure</option>
+              <option value="2">2 mesures</option>
+              <option value="3">3 mesures</option>
+              <option value="4" selected>4 mesures</option>
+              <option value="6">6 mesures</option>
+              <option value="8">8 mesures</option>
+            </select>
+          </div>
+          <div class="control-pill">
+            <label for="bulkQualitySelect">Tout passer en :</label>
+            <select id="bulkQualitySelect" style="width:auto; padding:5px 10px;">
+              <option value="" selected>— Choisir —</option>
+              <option value="major">Majeur</option>
+              <option value="minor">Mineur</option>
+              <option value="fifth">Quinte (sans tierce)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catégorie Préenregistré -->
+      <div class="suites-bar">
+        <span class="suites-label">🎶 Préenregistré :</span>
+        <button class="btn-suite active-suite" data-suite="amour_toujours">L'Amour Toujours</button>
+        <button class="btn-suite" data-suite="enola_gay">Enola Gay</button>
+        <button class="btn-suite" data-suite="canon_pachelbel">Canon de Pachelbel</button>
+        <button class="btn-suite" data-suite="get_lucky">Get Lucky</button>
+      </div>
+
+      <div class="measures-grid" id="measuresGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const NOTE_NAMES = [
+      "Do", "Do#", "Ré", "Ré#", "Mi", "Fa",
+      "Fa#", "Sol", "Sol#", "La", "Sib", "Si"
+    ];
+
+    const CHORD_QUALITIES = {
+      major: { label: "Majeur", short: "Maj", intervals: [0, 4, 7] },
+      minor: { label: "Mineur", short: "Min", intervals: [0, 3, 7] },
+      fifth: { label: "Quinte", short: "5",   intervals: [0, 7] }
+    };
+
+    const SUITES_ACCORDS = {
+      amour_toujours: [
+        { root: 2,  octave: 3, quality: "major" },
+        { root: 6,  octave: 3, quality: "minor" },
+        { root: 11, octave: 3, quality: "minor" },
+        { root: 7,  octave: 3, quality: "major" }
+      ],
+      enola_gay: [
+        { root: 5,  octave: 3, quality: "major" },
+        { root: 5,  octave: 3, quality: "major" },
+        { root: 2,  octave: 3, quality: "minor" },
+        { root: 2,  octave: 3, quality: "minor" },
+        { root: 10, octave: 3, quality: "major" },
+        { root: 10, octave: 3, quality: "major" },
+        { root: 0,  octave: 4, quality: "major" },
+        { root: 0,  octave: 4, quality: "major" }
+      ],
+      canon_pachelbel: [
+        { root: 0,  octave: 4, quality: "major" },
+        { root: 7,  octave: 3, quality: "major" },
+        { root: 9,  octave: 3, quality: "minor" },
+        { root: 4,  octave: 3, quality: "minor" },
+        { root: 5,  octave: 3, quality: "major" },
+        { root: 0,  octave: 4, quality: "major" },
+        { root: 5,  octave: 3, quality: "major" },
+        { root: 7,  octave: 3, quality: "major" }
+      ],
+      get_lucky: [
+        { root: 11, octave: 2, quality: "minor" }, // Si mineur (Grave)
+        { root: 2,  octave: 3, quality: "major" }, // Ré majeur (Médium)
+        { root: 6,  octave: 3, quality: "minor" }, // Fa# mineur (Médium)
+        { root: 4,  octave: 3, quality: "major" }  // Mi majeur (Médium)
+      ]
+    };
+
+    let measures = [
+      ...SUITES_ACCORDS.amour_toujours,
+      { root: 2,  octave: 3, quality: "major" },
+      { root: 6,  octave: 3, quality: "minor" },
+      { root: 11, octave: 3, quality: "minor" },
+      { root: 7,  octave: 3, quality: "major" }
+    ];
+    let measureCount = 4;
+
+    let audioCtx = null;
+    let masterGain = null;
+    let arpBusGain = null;
+    let dryGain = null;
+    let wetGain = null;
+    let convolver = null;
+    let modLfo = null;
+    let modLfoGain = null;
+    let bassBusGain = null;
+    let padBusGain = null;
+    let kickBusGain = null;
+
+    let isPlaying = false;
+    let endingRequested = false;
+    let endingTriggered = false;
+    let endingStopTimer = null;
+    let timerID = null;
+    let currentTick = 0;
+    let nextTickTime = 0;
+
+    const playBtn = document.getElementById("playBtn");
+    const endingBtn = document.getElementById("endingBtn");
+    const tempoSlider = document.getElementById("tempoSlider");
+    const tempoVal = document.getElementById("tempoVal");
+    const masterVol = document.getElementById("masterVol");
+    const measuresGrid = document.getElementById("measuresGrid");
+    const measureCountSelect = document.getElementById("measureCountSelect");
+    const bulkQualitySelect = document.getElementById("bulkQualitySelect");
+
+    const instrumentSelect = document.getElementById("instrumentSelect");
+    const arpBaseOctaveSelect = document.getElementById("arpBaseOctaveSelect");
+    const cutoffSlider = document.getElementById("cutoffSlider");
+    const cutoffVal = document.getElementById("cutoffVal");
+    const releaseSlider = document.getElementById("releaseSlider");
+    const releaseVal = document.getElementById("releaseVal");
+    const arpVolSlider = document.getElementById("arpVolSlider");
+    const arpVolVal = document.getElementById("arpVolVal");
+
+    const patternSelect = document.getElementById("patternSelect");
+    const subdivisionSelect = document.getElementById("subdivisionSelect");
+    const octaveSpanSelect = document.getElementById("octaveSpanSelect");
+
+    const reverbSlider = document.getElementById("reverbSlider");
+    const reverbVal = document.getElementById("reverbVal");
+    const modDepthSlider = document.getElementById("modDepthSlider");
+    const modDepthVal = document.getElementById("modDepthVal");
+    const modRateSlider = document.getElementById("modRateSlider");
+    const modRateVal = document.getElementById("modRateVal");
+    const resetFxBtn = document.getElementById("resetFxBtn");
+
+    const bassEnable = document.getElementById("bassEnable");
+    const bassPatternSelect = document.getElementById("bassPatternSelect");
+    const bassTypeSelect = document.getElementById("bassTypeSelect");
+    const bassBaseOctaveSelect = document.getElementById("bassBaseOctaveSelect");
+    const bassSubSelect = document.getElementById("bassSubSelect");
+    const bassVolSlider = document.getElementById("bassVolSlider");
+    const bassVolVal = document.getElementById("bassVolVal");
+
+    const padEnable = document.getElementById("padEnable");
+    const padTypeSelect = document.getElementById("padTypeSelect");
+    const padOctaveSelect = document.getElementById("padOctaveSelect");
+    const padAttackSlider = document.getElementById("padAttackSlider");
+    const padAttackVal = document.getElementById("padAttackVal");
+    const padVolSlider = document.getElementById("padVolSlider");
+    const padVolVal = document.getElementById("padVolVal");
+
+    const kickEnable = document.getElementById("kickEnable");
+    const kickPatternSelect = document.getElementById("kickPatternSelect");
+    const kickStyleSelect = document.getElementById("kickStyleSelect");
+    const kickPunchSlider = document.getElementById("kickPunchSlider");
+    const kickPunchVal = document.getElementById("kickPunchVal");
+    const kickVolSlider = document.getElementById("kickVolSlider");
+    const kickVolVal = document.getElementById("kickVolVal");
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function midiToSimpleNoteName(midi) {
+      return NOTE_NAMES[((midi % 12) + 12) % 12];
+    }
+
+    function getChordLabel(measure) {
+      const q = CHORD_QUALITIES[measure.quality] || CHORD_QUALITIES.major;
+      return `${NOTE_NAMES[measure.root]} ${q.short}`;
+    }
+
+    function getChordFullLabel(measure) {
+      const q = CHORD_QUALITIES[measure.quality] || CHORD_QUALITIES.major;
+      return `${NOTE_NAMES[measure.root]} ${q.label}`;
+    }
+
+    function buildImpulseResponse(ctx, duration = 2.8, decay = 2.3) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+      }
+      return impulse;
+    }
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = masterVol.value / 100;
+      masterGain.connect(audioCtx.destination);
+
+      arpBusGain = audioCtx.createGain();
+      arpBusGain.gain.value = arpVolSlider.value / 100;
+
+      dryGain = audioCtx.createGain();
+      wetGain = audioCtx.createGain();
+      convolver = audioCtx.createConvolver();
+      convolver.buffer = buildImpulseResponse(audioCtx, 2.8, 2.3);
+
+      arpBusGain.connect(dryGain);
+      arpBusGain.connect(convolver);
+
+      dryGain.connect(masterGain);
+      convolver.connect(wetGain);
+      wetGain.connect(masterGain);
+
+      bassBusGain = audioCtx.createGain();
+      bassBusGain.gain.value = (bassVolSlider.value / 100) * 0.78;
+      bassBusGain.connect(masterGain);
+
+      padBusGain = audioCtx.createGain();
+      padBusGain.gain.value = (padVolSlider.value / 100) * 0.45;
+      padBusGain.connect(dryGain);
+      padBusGain.connect(convolver);
+
+      kickBusGain = audioCtx.createGain();
+      kickBusGain.gain.value = (kickVolSlider.value / 100) * 0.85;
+      kickBusGain.connect(masterGain);
+
+      modLfo = audioCtx.createOscillator();
+      modLfo.type = "sine";
+      modLfo.frequency.value = parseFloat(modRateSlider.value) / 10;
+
+      modLfoGain = audioCtx.createGain();
+      modLfoGain.gain.value = (parseFloat(modDepthSlider.value) / 100) * 18;
+
+      modLfo.connect(modLfoGain);
+      modLfo.start();
+
+      updateEffectsRouting();
+    }
+
+    function updateEffectsRouting() {
+      if (!audioCtx) return;
+      const wet = parseFloat(reverbSlider.value) / 100;
+      wetGain.gain.setTargetAtTime(wet * 0.85, audioCtx.currentTime, 0.03);
+      dryGain.gain.setTargetAtTime(1 - wet * 0.25, audioCtx.currentTime, 0.03);
+
+      modLfo.frequency.setTargetAtTime(parseFloat(modRateSlider.value) / 10, audioCtx.currentTime, 0.03);
+      modLfoGain.gain.setTargetAtTime((parseFloat(modDepthSlider.value) / 100) * 22, audioCtx.currentTime, 0.03);
+    }
+
+    function buildArpPool(measure, spanOctaves) {
+      const globalOctShift = parseInt(arpBaseOctaveSelect.value, 10);
+      const effectiveOctave = Math.max(1, Math.min(6, measure.octave + globalOctShift));
+      const baseMidi = (effectiveOctave + 1) * 12 + measure.root;
+      const quality = CHORD_QUALITIES[measure.quality] || CHORD_QUALITIES.major;
+
+      const pool = [];
+      for (let o = 0; o < spanOctaves; o++) {
+        for (const interval of quality.intervals) {
+          pool.push(baseMidi + o * 12 + interval);
+        }
+      }
+      pool.push(baseMidi + spanOctaves * 12);
+      return pool;
+    }
+
+    function pickArpMidi(measure, stepIndex, totalSteps) {
+      const span = parseInt(octaveSpanSelect.value, 10);
+      const pool = buildArpPool(measure, span);
+      const len = pool.length;
+      const pattern = patternSelect.value;
+
+      if (pattern === "soar") {
+        return pool[stepIndex % len];
+      }
+      if (pattern === "cascade") {
+        const rev = [...pool].reverse();
+        return rev[stepIndex % len];
+      }
+      if (pattern === "wave") {
+        if (len <= 1) return pool[0];
+        const cycle = len * 2 - 2;
+        const pos = stepIndex % cycle;
+        const idx = pos < len ? pos : cycle - pos;
+        return pool[idx];
+      }
+      if (pattern === "pingpong") {
+        const left = Math.floor(stepIndex / 2) % len;
+        const right = len - 1 - left;
+        return stepIndex % 2 === 0 ? pool[left] : pool[right];
+      }
+      if (pattern === "alternate") {
+        const globalOctShift = parseInt(arpBaseOctaveSelect.value, 10);
+        const effectiveOctave = Math.max(1, Math.min(6, measure.octave + globalOctShift));
+        const octOffset = Math.floor((stepIndex / totalSteps) * span) * 12;
+        const baseMidi = (effectiveOctave + 1) * 12 + measure.root + octOffset;
+        return stepIndex % 2 === 0 ? baseMidi : baseMidi + 7;
+      }
+      return pool[Math.floor(Math.random() * len)];
+    }
+
+    function playArpNote(midi, time, duration, stepRatio, customRelease = null) {
+      const freq = midiToFreq(midi);
+      const inst = instrumentSelect.value;
+      const baseCutoff = parseFloat(cutoffSlider.value);
+      const release = customRelease !== null ? customRelease : parseFloat(releaseSlider.value) / 100;
+
+      const velocity = 0.24 + stepRatio * 0.14;
+      const dynamicCutoff = Math.min(12500, baseCutoff * (0.85 + stepRatio * 0.65));
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+      const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(dynamicCutoff, time);
+      filter.Q.value = 1.6;
+
+      let attack = 0.012;
+
+      switch (inst) {
+        case "epiano":
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc2.detune.value = 4;
+          break;
+        case "pluck":
+          osc1.type = "sawtooth";
+          osc2.type = "triangle";
+          osc2.detune.value = 7;
+          filter.Q.value = 3.2;
+          filter.frequency.exponentialRampToValueAtTime(Math.max(300, dynamicCutoff * 0.35), time + duration + 0.15);
+          break;
+        case "harp":
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc2.detune.value = 2;
+          filter.frequency.exponentialRampToValueAtTime(Math.max(400, dynamicCutoff * 0.5), time + duration + 0.2);
+          break;
+        case "bell":
+          osc1.type = "sine";
+          osc2.type = "sine";
+          osc2.frequency.setValueAtTime(freq * 2, time);
+          break;
+        case "harpsichord":
+          osc1.type = "sawtooth";
+          osc2.type = "square";
+          osc2.detune.value = 3;
+          filter.Q.value = 2.5;
+          break;
+        case "marimba":
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(freq * 4, time);
+          break;
+        case "supersaw":
+          osc1.type = "sawtooth";
+          osc2.type = "sawtooth";
+          osc1.detune.value = -12;
+          osc2.detune.value = 12;
+          break;
+        case "flute":
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          attack = 0.05;
+          break;
+        case "guitar":
+          osc1.type = "triangle";
+          osc2.type = "sawtooth";
+          osc2.detune.value = 4;
+          filter.frequency.setValueAtTime(dynamicCutoff * 0.7, time);
+          filter.frequency.exponentialRampToValueAtTime(280, time + duration + 0.18);
+          break;
+        case "organ":
+          osc1.type = "sine";
+          osc2.type = "square";
+          osc2.frequency.setValueAtTime(freq * 2, time);
+          break;
+      }
+
+      osc1.frequency.setValueAtTime(freq, time);
+      if (inst !== "bell" && inst !== "marimba" && inst !== "organ") {
+        osc2.frequency.setValueAtTime(freq, time);
+      }
+
+      modLfoGain.connect(osc1.detune);
+      modLfoGain.connect(osc2.detune);
+
+      const stopTime = time + duration + release;
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(velocity, time + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(env);
+
+      if (panner) {
+        panner.pan.setValueAtTime((stepRatio - 0.5) * 0.55, time);
+        env.connect(panner);
+        panner.connect(arpBusGain);
+      } else {
+        env.connect(arpBusGain);
+      }
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(stopTime + 0.03);
+      osc2.stop(stopTime + 0.03);
+    }
+
+    function playBassNote(midi, time, duration, customRelease = null) {
+      if (!bassEnable.checked) return;
+
+      const freq = midiToFreq(midi);
+      const type = bassTypeSelect.value;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+
+      filter.type = "lowpass";
+
+      switch (type) {
+        case "electro_saw":
+          osc1.type = "sawtooth";
+          osc2.type = "square";
+          osc2.detune.value = 5;
+          filter.frequency.setValueAtTime(980, time);
+          filter.frequency.exponentialRampToValueAtTime(160, time + duration * 0.9);
+          filter.Q.value = 4.0;
+          break;
+        case "sub_round":
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          filter.frequency.setValueAtTime(300, time);
+          filter.Q.value = 1.0;
+          break;
+        case "moog_acid":
+          osc1.type = "sawtooth";
+          osc2.type = "sawtooth";
+          osc1.detune.value = -6;
+          osc2.detune.value = 6;
+          filter.frequency.setValueAtTime(1400, time);
+          filter.frequency.exponentialRampToValueAtTime(140, time + duration * 0.85);
+          filter.Q.value = 6.5;
+          break;
+        case "fm_punch":
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc2.frequency.setValueAtTime(freq * 2, time);
+          filter.frequency.setValueAtTime(820, time);
+          filter.frequency.exponentialRampToValueAtTime(180, time + duration * 0.8);
+          break;
+        case "slap_funk":
+          osc1.type = "square";
+          osc2.type = "sawtooth";
+          osc2.detune.value = 8;
+          filter.frequency.setValueAtTime(1900, time);
+          filter.frequency.exponentialRampToValueAtTime(220, time + duration * 0.65);
+          filter.Q.value = 5.0;
+          break;
+        case "reese":
+          osc1.type = "sawtooth";
+          osc2.type = "sawtooth";
+          osc1.detune.value = -14;
+          osc2.detune.value = 14;
+          filter.frequency.setValueAtTime(520, time);
+          filter.Q.value = 2.2;
+          break;
+        case "upright":
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          filter.frequency.setValueAtTime(420, time);
+          filter.exponentialRampToValueAtTime(150, time + duration * 0.9);
+          break;
+      }
+
+      osc1.frequency.setValueAtTime(freq, time);
+      if (type !== "fm_punch") {
+        osc2.frequency.setValueAtTime(freq, time);
+      }
+
+      const release = customRelease !== null ? customRelease : Math.min(0.18, duration * 0.35);
+      const stopTime = time + duration + release;
+
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(0.55, time + 0.01);
+      env.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(env);
+      env.connect(bassBusGain);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(stopTime + 0.02);
+      osc2.stop(stopTime + 0.02);
+    }
+
+    function playPadChord(measure, time, barDuration, isEnding = false) {
+      if (!padEnable.checked) return;
+
+      const padOctave = parseInt(padOctaveSelect.value, 10);
+      const rootMidi = (padOctave + 1) * 12 + measure.root;
+      const quality = CHORD_QUALITIES[measure.quality] || CHORD_QUALITIES.major;
+      const notes = quality.intervals.map(semi => rootMidi + semi);
+
+      const padType = padTypeSelect.value;
+      const attack = isEnding ? 0.06 : parseFloat(padAttackSlider.value) / 100;
+      const release = isEnding ? 2.6 : 0.45;
+      const holdDur = isEnding ? 0.6 : barDuration;
+      const stopTime = time + holdDur + release;
+
+      notes.forEach((midi, idx) => {
+        const freq = midiToFreq(midi);
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+
+        filter.type = "lowpass";
+
+        switch (padType) {
+          case "warm_analog":
+            osc1.type = "sawtooth";
+            osc2.type = "triangle";
+            osc1.detune.value = -6;
+            osc2.detune.value = 6;
+            filter.frequency.setValueAtTime(1100, time);
+            break;
+          case "choir":
+            osc1.type = "sine";
+            osc2.type = "triangle";
+            osc1.detune.value = -4;
+            osc2.detune.value = 4;
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(850, time);
+            filter.Q.value = 2.0;
+            break;
+          case "strings":
+            osc1.type = "sawtooth";
+            osc2.type = "sawtooth";
+            osc1.detune.value = -9;
+            osc2.detune.value = 9;
+            filter.frequency.setValueAtTime(1600, time);
+            break;
+          case "space_pad":
+            osc1.type = "triangle";
+            osc2.type = "sine";
+            osc2.frequency.setValueAtTime(freq * 2, time);
+            filter.frequency.setValueAtTime(2400, time);
+            break;
+          case "cathedral":
+            osc1.type = "sine";
+            osc2.type = "square";
+            filter.frequency.setValueAtTime(950, time);
+            break;
+          case "brass_soft":
+            osc1.type = "sawtooth";
+            osc2.type = "triangle";
+            filter.frequency.setValueAtTime(450, time);
+            filter.frequency.linearRampToValueAtTime(1350, time + attack + 0.2);
+            break;
+        }
+
+        osc1.frequency.setValueAtTime(freq, time);
+        if (padType !== "space_pad") {
+          osc2.frequency.setValueAtTime(freq, time);
+        }
+
+        modLfoGain.connect(osc1.detune);
+        modLfoGain.connect(osc2.detune);
+
+        const peakGain = idx === 0 ? 0.20 : 0.15;
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(peakGain, time + Math.min(attack, holdDur * 0.45));
+        if (!isEnding) {
+          env.gain.setValueAtTime(peakGain, time + holdDur - 0.05);
+        }
+        env.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(env);
+        env.connect(padBusGain);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(stopTime + 0.05);
+        osc2.stop(stopTime + 0.05);
+      });
+    }
+
+    function playKick(time) {
+      if (!kickEnable.checked) return;
+
+      const punch = parseFloat(kickPunchSlider.value) / 100;
+      const style = kickStyleSelect.value;
+
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+
+      osc.type = "sine";
+
+      let startFreq = 135 + punch * 45;
+      let endFreq = 46;
+      let decay = 0.34 + punch * 0.16;
+      let peak = 0.72 + punch * 0.2;
+
+      if (style === "deep_sub") {
+        startFreq = 105 + punch * 25;
+        endFreq = 38;
+        decay = 0.48 + punch * 0.18;
+      } else if (style === "tight_click") {
+        startFreq = 185 + punch * 55;
+        endFreq = 52;
+        decay = 0.22 + punch * 0.08;
+      }
+
+      osc.frequency.setValueAtTime(startFreq, time);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, time + Math.min(0.14, decay * 0.45));
+
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.linearRampToValueAtTime(peak, time + 0.004);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+      osc.connect(env);
+      env.connect(kickBusGain);
+
+      osc.start(time);
+      osc.stop(time + decay + 0.02);
+    }
+
+    function triggerFinalEndingChord(time) {
+      const firstMeasure = measures[0];
+      const quality = CHORD_QUALITIES[firstMeasure.quality] || CHORD_QUALITIES.major;
+
+      const globalOctShift = parseInt(arpBaseOctaveSelect.value, 10);
+      const effectiveOctave = Math.max(1, Math.min(6, firstMeasure.octave + globalOctShift));
+      const baseMidi = (effectiveOctave + 1) * 12 + firstMeasure.root;
+      const chordMidis = [...quality.intervals.map(semi => baseMidi + semi), baseMidi + 12];
+
+      chordMidis.forEach((midi, idx) => {
+        const ratio = idx / Math.max(1, chordMidis.length - 1);
+        playArpNote(midi, time, 0.45, ratio, 2.7);
+      });
+
+      if (padEnable.checked) {
+        playPadChord(firstMeasure, time, 2.8, true);
+      }
+
+      if (bassEnable.checked) {
+        const bassBaseOct = parseInt(bassBaseOctaveSelect.value, 10);
+        const lowBaseMidi = (bassBaseOct + 1) * 12 + firstMeasure.root;
+        playBassNote(lowBaseMidi, time, 0.5, 2.6);
+      }
+
+      if (kickEnable.checked) {
+        playKick(time);
+      }
+
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (!isPlaying) return;
+        updateBeatUI(0, 0, firstMeasure);
+        document.getElementById("currentNoteBadge").textContent = `${getChordLabel(firstMeasure)} (Fin)`;
+        if (bassEnable.checked) {
+          document.getElementById("currentBassBadge").textContent = `${NOTE_NAMES[firstMeasure.root]} (Fin)`;
+        }
+        if (padEnable.checked) {
+          document.getElementById("currentPadBadge").textContent = `${getChordLabel(firstMeasure)} (Fin)`;
+        }
+        const firstCard = document.querySelector(`.measure-card[data-idx="0"]`);
+        if (firstCard) {
+          firstCard.querySelectorAll(".step-bar").forEach(b => b.classList.add("lit"));
+        }
+      }, delayMs);
+
+      endingStopTimer = setTimeout(() => {
+        stopPlayback();
+      }, delayMs + 3200);
+    }
+
+    const TICKS_PER_BAR = 96;
+
+    function scheduleTick(tickNumber, time) {
+      if (endingTriggered) return;
+
+      const bpm = parseFloat(tempoSlider.value);
+      const secondsPerBar = (60 / bpm) * 4;
+
+      const totalTicksLoop = measureCount * TICKS_PER_BAR;
+      const loopTick = tickNumber % totalTicksLoop;
+      const measureIdx = Math.floor(loopTick / TICKS_PER_BAR);
+      const tickInBar = loopTick % TICKS_PER_BAR;
+      const measure = measures[measureIdx];
+
+      if (endingRequested && tickInBar === 0 && tickNumber > 0) {
+        endingTriggered = true;
+        triggerFinalEndingChord(time);
+        return;
+      }
+
+      if (tickInBar === 0) {
+        playPadChord(measure, time, secondsPerBar, false);
+        const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying || endingTriggered) return;
+          const padBadge = document.getElementById("currentPadBadge");
+          padBadge.textContent = padEnable.checked ? getChordLabel(measure) : "Désactivée";
+        }, delayMs);
+      }
+
+      if (tickInBar % 24 === 0) {
+        const beatIdx = tickInBar / 24;
+        const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying || endingTriggered) return;
+          updateBeatUI(measureIdx, beatIdx, measure);
+        }, delayMs);
+      }
+
+      if (tickInBar % 12 === 0 && kickEnable.checked) {
+        const eighthStep = tickInBar / 12;
+        const kickPat = kickPatternSelect.value;
+        let hitKick = false;
+
+        if (kickPat === "four_on_floor") {
+          hitKick = eighthStep % 2 === 0;
+        } else if (kickPat === "syncopated") {
+          hitKick = [0, 3, 4, 6].includes(eighthStep);
+        } else if (kickPat === "half_time") {
+          hitKick = eighthStep === 0 || eighthStep === 4;
+        }
+
+        if (hitKick) {
+          playKick(time);
+          const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+          setTimeout(() => {
+            if (!isPlaying || endingTriggered) return;
+            document.getElementById("currentKickBadge").textContent = "BOOM";
+            setTimeout(() => {
+              if (isPlaying && kickEnable.checked && !endingTriggered) {
+                document.getElementById("currentKickBadge").textContent = "Actif";
+              }
+            }, 110);
+          }, delayMs);
+        }
+      } else if (tickInBar === 0) {
+        const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying || endingTriggered) return;
+          document.getElementById("currentKickBadge").textContent = kickEnable.checked ? "Actif" : "Désactivé";
+        }, delayMs);
+      }
+
+      const arpNotesPerBar = parseInt(subdivisionSelect.value, 10);
+      const arpIntervalTicks = TICKS_PER_BAR / arpNotesPerBar;
+
+      if (tickInBar % arpIntervalTicks === 0) {
+        const arpStep = tickInBar / arpIntervalTicks;
+        const stepDur = secondsPerBar / arpNotesPerBar;
+        const span = parseInt(octaveSpanSelect.value, 10);
+        const qualityLen = (CHORD_QUALITIES[measure.quality] || CHORD_QUALITIES.major).intervals.length;
+        const poolSize = span * qualityLen + 1;
+        const stepRatio = poolSize > 1 ? (arpStep % poolSize) / (poolSize - 1) : 0.5;
+
+        const arpMidi = pickArpMidi(measure, arpStep, arpNotesPerBar);
+        playArpNote(arpMidi, time, stepDur * 0.85, stepRatio);
+
+        const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying || endingTriggered) return;
+          document.getElementById("currentNoteBadge").textContent = midiToSimpleNoteName(arpMidi);
+          highlightStepBar(measureIdx, arpStep);
+        }, delayMs);
+      }
+
+      const bassPattern = bassPatternSelect.value;
+      const bassNotesPerBar = bassPattern === "sustained" ? 1 : parseInt(bassSubSelect.value, 10);
+      const bassIntervalTicks = TICKS_PER_BAR / bassNotesPerBar;
+
+      if (tickInBar % bassIntervalTicks === 0) {
+        const bassStep = tickInBar / bassIntervalTicks;
+        const bassDur = secondsPerBar / bassNotesPerBar;
+        const bassBaseOct = parseInt(bassBaseOctaveSelect.value, 10);
+        const lowBaseMidi = (bassBaseOct + 1) * 12 + measure.root;
+
+        let bassMidi = lowBaseMidi;
+        let shouldPlay = true;
+        let registerTag = "Grave";
+
+        if (bassPattern === "electro_octave") {
+          const isHigh = bassStep % 2 === 1;
+          bassMidi = isHigh ? lowBaseMidi + 12 : lowBaseMidi;
+          registerTag = isHigh ? "Aiguë" : "Grave";
+        } else if (bassPattern === "same_octave") {
+          bassMidi = lowBaseMidi;
+          registerTag = "Grave";
+        } else if (bassPattern === "electro_offbeat") {
+          if (bassStep % 2 === 0) {
+            shouldPlay = false;
+          } else {
+            bassMidi = lowBaseMidi + 12;
+            registerTag = "Aiguë";
+          }
+        } else if (bassPattern === "sustained") {
+          bassMidi = lowBaseMidi;
+          registerTag = "Tenue";
+        }
+
+        if (shouldPlay && bassEnable.checked) {
+          playBassNote(bassMidi, time, bassDur * 0.88);
+          const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+          setTimeout(() => {
+            if (!isPlaying || endingTriggered) return;
+            document.getElementById("currentBassBadge").textContent =
+              `${midiToSimpleNoteName(bassMidi)} (${registerTag})`;
+          }, delayMs);
+        } else if (!bassEnable.checked) {
+          document.getElementById("currentBassBadge").textContent = "Désactivée";
+        }
+      }
+    }
+
+    function scheduler() {
+      if (endingTriggered) return;
+      const bpm = parseFloat(tempoSlider.value);
+      const secondsPerTick = ((60 / bpm) * 4) / TICKS_PER_BAR;
+
+      while (nextTickTime < audioCtx.currentTime + 0.12 && !endingTriggered) {
+        scheduleTick(currentTick, nextTickTime);
+        nextTickTime += secondsPerTick;
+        currentTick++;
+      }
+    }
+
+    function startPlayback() {
+      initAudio();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (endingStopTimer) {
+        clearTimeout(endingStopTimer);
+        endingStopTimer = null;
+      }
+
+      isPlaying = true;
+      endingRequested = false;
+      endingTriggered = false;
+      currentTick = 0;
+      nextTickTime = audioCtx.currentTime + 0.04;
+
+      playBtn.textContent = "⏹ Stop";
+      playBtn.classList.add("playing");
+
+      endingBtn.disabled = false;
+      endingBtn.textContent = "🏁 Ending";
+      endingBtn.classList.remove("ending-queued");
+
+      scheduler();
+      timerID = setInterval(scheduler, 20);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      endingRequested = false;
+      endingTriggered = false;
+
+      if (timerID) {
+        clearInterval(timerID);
+        timerID = null;
+      }
+      if (endingStopTimer) {
+        clearTimeout(endingStopTimer);
+        endingStopTimer = null;
+      }
+
+      playBtn.textContent = "▶ Lecture";
+      playBtn.classList.remove("playing");
+
+      endingBtn.disabled = true;
+      endingBtn.textContent = "🏁 Ending";
+      endingBtn.classList.remove("ending-queued");
+
+      document.querySelectorAll(".beat-dot").forEach(d => d.classList.remove("active", "downbeat"));
+      document.querySelectorAll(".measure-card").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".step-bar").forEach(b => b.classList.remove("lit"));
+      document.getElementById("currentNoteBadge").textContent = "—";
+      document.getElementById("currentBassBadge").textContent = "—";
+      document.getElementById("currentPadBadge").textContent = "—";
+      document.getElementById("currentKickBadge").textContent = "—";
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) stopPlayback();
+      else startPlayback();
+    });
+
+    endingBtn.addEventListener("click", () => {
+      if (!isPlaying || endingRequested) return;
+      endingRequested = true;
+      endingBtn.textContent = "⏳ Ending en attente...";
+      endingBtn.classList.add("ending-queued");
+    });
+
+    function updateBeatUI(measureIdx, beatIdx, measure) {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`beat-${i}`);
+        el.classList.toggle("active", i === beatIdx);
+        el.classList.toggle("downbeat", i === beatIdx && beatIdx === 0);
+      }
+
+      document.querySelectorAll(".measure-card").forEach((card, idx) => {
+        card.classList.toggle("active", idx === measureIdx);
+      });
+
+      document.getElementById("currentMeasureBadge").textContent = `${measureIdx + 1} / ${measureCount}`;
+      document.getElementById("currentChordBadge").textContent = getChordFullLabel(measure);
+    }
+
+    function highlightStepBar(measureIdx, stepIdx) {
+      const card = document.querySelector(`.measure-card[data-idx="${measureIdx}"]`);
+      if (!card) return;
+      const bars = card.querySelectorAll(".step-bar");
+      bars.forEach((b, i) => b.classList.toggle("lit", i === stepIdx));
+    }
+
+    function renderMeasures() {
+      const subCount = parseInt(subdivisionSelect.value, 10);
+      measuresGrid.innerHTML = "";
+
+      for (let i = 0; i < measureCount; i++) {
+        const m = measures[i];
+        const card = document.createElement("div");
+        card.className = "measure-card";
+        card.dataset.idx = i;
+
+        const noteOptions = NOTE_NAMES.map(
+          (n, idx) => `<option value="${idx}" ${idx === m.root ? "selected" : ""}>${n}</option>`
+        ).join("");
+
+        const qualityOptions = [
+          { val: "major", label: "Majeur" },
+          { val: "minor", label: "Mineur" },
+          { val: "fifth", label: "Quinte" }
+        ].map(
+          (q) => `<option value="${q.val}" ${q.val === m.quality ? "selected" : ""}>${q.label}</option>`
+        ).join("");
+
+        const registerChoices = [
+          { val: 2, label: "Grave" },
+          { val: 3, label: "Médium" },
+          { val: 4, label: "Aigu" },
+          { val: 5, label: "Très aigu" }
+        ];
+
+        const octOptions = registerChoices.map(
+          (r) => `<option value="${r.val}" ${r.val === m.octave ? "selected" : ""}>${r.label}</option>`
+        ).join("");
+
+        let barsHtml = "";
+        for (let s = 0; s < subCount; s++) {
+          barsHtml += `<div class="step-bar"></div>`;
+        }
+
+        card.innerHTML = `
+          <div class="measure-top">
+            <span class="measure-num">Mesure ${i + 1}</span>
+            <span class="chord-preview" id="chord-${i}">${getChordLabel(m)}</span>
+          </div>
+          <div class="measure-selects">
+            <select data-measure="${i}" class="note-select">${noteOptions}</select>
+            <select data-measure="${i}" class="quality-select">${qualityOptions}</select>
+            <select data-measure="${i}" class="oct-select">${octOptions}</select>
+          </div>
+          <div class="step-dots">${barsHtml}</div>
+        `;
+
+        measuresGrid.appendChild(card);
+      }
+
+      document.querySelectorAll(".note-select").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const idx = parseInt(e.target.dataset.measure, 10);
+          measures[idx].root = parseInt(e.target.value, 10);
+          document.getElementById(`chord-${idx}`).textContent = getChordLabel(measures[idx]);
+          document.querySelectorAll(".btn-suite").forEach(b => b.classList.remove("active-suite"));
+        });
+      });
+
+      document.querySelectorAll(".quality-select").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const idx = parseInt(e.target.dataset.measure, 10);
+          measures[idx].quality = e.target.value;
+          document.getElementById(`chord-${idx}`).textContent = getChordLabel(measures[idx]);
+          document.querySelectorAll(".btn-suite").forEach(b => b.classList.remove("active-suite"));
+        });
+      });
+
+      document.querySelectorAll(".oct-select").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const idx = parseInt(e.target.dataset.measure, 10);
+          measures[idx].octave = parseInt(e.target.value, 10);
+        });
+      });
+    }
+
+    bulkQualitySelect.addEventListener("change", (e) => {
+      const q = e.target.value;
+      if (!q) return;
+      for (let i = 0; i < measures.length; i++) {
+        measures[i].quality = q;
+      }
+      renderMeasures();
+      e.target.value = "";
+      document.querySelectorAll(".btn-suite").forEach(b => b.classList.remove("active-suite"));
+    });
+
+    tempoSlider.addEventListener("input", () => {
+      tempoVal.textContent = `${tempoSlider.value} BPM`;
+    });
+
+    masterVol.addEventListener("input", () => {
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(masterVol.value / 100, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    arpVolSlider.addEventListener("input", () => {
+      arpVolVal.textContent = `${arpVolSlider.value} %`;
+      if (arpBusGain && audioCtx) {
+        arpBusGain.gain.setTargetAtTime(arpVolSlider.value / 100, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    cutoffSlider.addEventListener("input", () => {
+      cutoffVal.textContent = `${cutoffSlider.value} Hz`;
+    });
+
+    releaseSlider.addEventListener("input", () => {
+      releaseVal.textContent = `${(releaseSlider.value / 100).toFixed(2)} s`;
+    });
+
+    subdivisionSelect.addEventListener("change", renderMeasures);
+
+    measureCountSelect.addEventListener("change", () => {
+      measureCount = parseInt(measureCountSelect.value, 10);
+      renderMeasures();
+    });
+
+    reverbSlider.addEventListener("input", () => {
+      reverbVal.textContent = `${reverbSlider.value} %`;
+      updateEffectsRouting();
+    });
+
+    modDepthSlider.addEventListener("input", () => {
+      modDepthVal.textContent = `${modDepthSlider.value} %`;
+      updateEffectsRouting();
+    });
+
+    modRateSlider.addEventListener("input", () => {
+      modRateVal.textContent = `${(modRateSlider.value / 10).toFixed(1)} Hz`;
+      updateEffectsRouting();
+    });
+
+    resetFxBtn.addEventListener("click", () => {
+      reverbSlider.value = 35;
+      modDepthSlider.value = 25;
+      modRateSlider.value = 18;
+      reverbVal.textContent = "35 %";
+      modDepthVal.textContent = "25 %";
+      modRateVal.textContent = "1.8 Hz";
+      updateEffectsRouting();
+    });
+
+    bassVolSlider.addEventListener("input", () => {
+      bassVolVal.textContent = `${bassVolSlider.value} %`;
+      if (bassBusGain && audioCtx) {
+        bassBusGain.gain.setTargetAtTime((bassVolSlider.value / 100) * 0.78, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    padAttackSlider.addEventListener("input", () => {
+      padAttackVal.textContent = `${(padAttackSlider.value / 100).toFixed(2)} s`;
+    });
+
+    padVolSlider.addEventListener("input", () => {
+      padVolVal.textContent = `${padVolSlider.value} %`;
+      if (padBusGain && audioCtx) {
+        padBusGain.gain.setTargetAtTime((padVolSlider.value / 100) * 0.45, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    kickPunchSlider.addEventListener("input", () => {
+      kickPunchVal.textContent = `${kickPunchSlider.value} %`;
+    });
+
+    kickVolSlider.addEventListener("input", () => {
+      kickVolVal.textContent = `${kickVolSlider.value} %`;
+      if (kickBusGain && audioCtx) {
+        kickBusGain.gain.setTargetAtTime((kickVolSlider.value / 100) * 0.85, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    document.querySelectorAll(".btn-suite").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.suite;
+        const seq = SUITES_ACCORDS[key];
+        if (!seq) return;
+
+        document.querySelectorAll(".btn-suite").forEach(b => b.classList.remove("active-suite"));
+        btn.classList.add("active-suite");
+
+        measureCount = seq.length;
+        measureCountSelect.value = String(measureCount);
+
+        for (let i = 0; i < seq.length; i++) {
+          measures[i] = { ...seq[i] };
+        }
+        renderMeasures();
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && document.activeElement.tagName !== "SELECT") {
+        e.preventDefault();
+        if (isPlaying) stopPlayback();
+        else startPlayback();
+      }
+    });
+
+    renderMeasures();
+  </script>
+</body>
+</html>
