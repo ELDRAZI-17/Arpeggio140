@@ -51,7 +51,7 @@
     header {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 0;
       padding: 18px 24px;
       display: flex;
       flex-wrap: wrap;
@@ -70,7 +70,7 @@
     .brand-icon {
       height: 44px;
       aspect-ratio: 1 / 1;
-      border-radius: 9px;
+      border-radius: 0;
       object-fit: cover;
       border: 1px solid var(--border);
       flex-shrink: 0;
@@ -101,7 +101,7 @@
     button {
       cursor: pointer;
       border: none;
-      border-radius: 10px;
+      border-radius: 0;
       font-weight: 600;
       transition: all 0.18s ease;
     }
@@ -165,7 +165,7 @@
     .control-pill {
       background: var(--panel-soft);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 0;
       padding: 8px 14px;
       display: flex;
       align-items: center;
@@ -188,7 +188,7 @@
       background: var(--bg);
       color: var(--cyan);
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 0;
       padding: 4px 8px;
       font-size: 0.88rem;
       font-weight: 700;
@@ -220,7 +220,7 @@
     .status-bar {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 0;
       padding: 14px 22px;
       display: flex;
       flex-wrap: wrap;
@@ -246,7 +246,7 @@
     .beat-dot {
       width: 34px;
       height: 34px;
-      border-radius: 9px;
+      border-radius: 0;
       background: var(--panel-soft);
       border: 1px solid var(--border);
       display: flex;
@@ -283,7 +283,7 @@
       background: var(--panel-soft);
       border: 1px solid var(--border);
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 0;
       font-size: 0.82rem;
     }
 
@@ -319,7 +319,7 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 0;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -370,7 +370,7 @@
       background: var(--panel-soft);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 0;
       padding: 10px 12px;
       font-size: 0.88rem;
       outline: none;
@@ -403,7 +403,7 @@
     .bass-card {
       background: linear-gradient(180deg, rgba(245, 158, 11, 0.07) 0%, var(--panel) 100%);
       border: 1px solid rgba(245, 158, 11, 0.32);
-      border-radius: 16px;
+      border-radius: 0;
       padding: 20px 22px;
       display: flex;
       flex-direction: column;
@@ -413,7 +413,7 @@
     .pad-card {
       background: linear-gradient(180deg, rgba(168, 85, 247, 0.08) 0%, var(--panel) 100%);
       border: 1px solid rgba(168, 85, 247, 0.35);
-      border-radius: 16px;
+      border-radius: 0;
       padding: 20px 22px;
       display: flex;
       flex-direction: column;
@@ -423,7 +423,7 @@
     .kick-card {
       background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--panel) 100%);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
+      border-radius: 0;
       padding: 20px 22px;
       display: flex;
       flex-direction: column;
@@ -492,7 +492,7 @@
     .measures-section {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 0;
       padding: 22px;
       display: flex;
       flex-direction: column;
@@ -553,7 +553,7 @@
     .measure-card {
       background: var(--panel-soft);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
+      border-radius: 0;
       padding: 15px;
       display: flex;
       flex-direction: column;
@@ -592,7 +592,7 @@
       color: var(--emerald);
       background: rgba(16, 185, 129, 0.12);
       padding: 3px 8px;
-      border-radius: 6px;
+      border-radius: 0;
       white-space: nowrap;
     }
 
@@ -617,7 +617,7 @@
     .step-bar {
       flex: 1;
       background: var(--border);
-      border-radius: 3px;
+      border-radius: 0;
       transition: background 0.08s ease;
     }
 
@@ -641,7 +641,7 @@
 
       <div class="transport">
         <button id="playBtn" class="btn-play">▶ Lecture</button>
-        <button id="endingBtn" class="btn-ending" disabled>🏁 Ending</button>
+        <button id="endingBtn" class="btn-ending" disabled>Ending</button>
 
         <div class="control-pill" title="Fréquence de référence du La4 (420 à 460 Hz)">
           <label for="tuningInput">Diapason (La)</label>
@@ -687,7 +687,7 @@
       <!-- 1. Instrument Arpège -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🎹 1. Instrument Arpège</span>
+          <span class="card-title">1. Instrument Arpège</span>
         </div>
 
         <div class="field">
@@ -736,7 +736,7 @@
       <!-- Mouvement & Rythme -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">✨ Mouvement &amp; Rythme Arpège</span>
+          <span class="card-title">Mouvement &amp; Rythme Arpège</span>
         </div>
 
         <div class="field">
@@ -783,7 +783,7 @@
       <!-- Effets -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🌊 Effets (Espace &amp; Mouvement)</span>
+          <span class="card-title">Effets (Espace &amp; Mouvement)</span>
         </div>
 
         <div class="field">
@@ -810,7 +810,7 @@
           <input id="modRateSlider" type="range" min="2" max="80" value="18" />
         </div>
 
-        <button id="resetFxBtn" class="btn-reset">↺ Réinitialiser les effets (35% · 25% · 1.8 Hz)</button>
+        <button id="resetFxBtn" class="btn-reset">Réinitialiser les effets (35% · 25% · 1.8 Hz)</button>
       </div>
     </div>
 
@@ -819,7 +819,7 @@
       <!-- 2. Basse d'accompagnement (Fondamentale uniquement) -->
       <div class="bass-card">
         <div class="card-header">
-          <span class="card-title" style="color: var(--amber);">🔊 2. Basse (Fondamentale)</span>
+          <span class="card-title" style="color: var(--amber);">2. Basse (Fondamentale)</span>
           <label class="toggle-switch">
             <input type="checkbox" id="bassEnable" class="bass-chk" />
             <span>Activer</span>
@@ -882,7 +882,7 @@
       <!-- 3. Nappe de soutien -->
       <div class="pad-card">
         <div class="card-header">
-          <span class="card-title" style="color: var(--violet);">🌌 3. Nappe de Soutien</span>
+          <span class="card-title" style="color: var(--violet);">3. Nappe de Soutien</span>
           <label class="toggle-switch">
             <input type="checkbox" id="padEnable" class="pad-chk" />
             <span>Activer</span>
@@ -932,7 +932,7 @@
       <!-- 4. Kick -->
       <div class="kick-card">
         <div class="card-header">
-          <span class="card-title" style="color: var(--sky);">🥁 4. Kick</span>
+          <span class="card-title" style="color: var(--sky);">4. Kick</span>
           <label class="toggle-switch">
             <input type="checkbox" id="kickEnable" class="kick-chk" />
             <span>Activer</span>
@@ -981,7 +981,7 @@
     <div class="measures-section">
       <div class="measures-top">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <span class="card-title">🎼 Progression des Mesures (Boucle 4/4)</span>
+          <span class="card-title">Progression des Mesures (Boucle 4/4)</span>
           <div class="control-pill">
             <label for="measureCountSelect">Mesures :</label>
             <select id="measureCountSelect" style="width:auto; padding:5px 10px;">
@@ -1007,7 +1007,7 @@
 
       <!-- Catégorie Préenregistré -->
       <div class="suites-bar">
-        <span class="suites-label">🎶 Préenregistré :</span>
+        <span class="suites-label">Préenregistré :</span>
         <button class="btn-suite active-suite" data-suite="amour_toujours">L'Amour Toujours</button>
         <button class="btn-suite" data-suite="enola_gay">Enola Gay</button>
         <button class="btn-suite" data-suite="canon_pachelbel">Canon de Pachelbel</button>
@@ -1763,12 +1763,7 @@
           const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
           setTimeout(() => {
             if (!isPlaying || endingTriggered) return;
-            document.getElementById("currentKickBadge").textContent = "BOOM";
-            setTimeout(() => {
-              if (isPlaying && kickEnable.checked && !endingTriggered) {
-                document.getElementById("currentKickBadge").textContent = "Actif";
-              }
-            }, 110);
+            document.getElementById("currentKickBadge").textContent = "Actif";
           }, delayMs);
         }
       } else if (tickInBar === 0) {
@@ -1806,7 +1801,6 @@
       const lowBaseMidi = (bassBaseOct + 1) * 12 + measure.root;
 
       if (bassPattern === "dotted_332") {
-        // 3 croches (Noire pointée) + 3 croches (Noire pointée) + 2 croches (Noire) = 8 croches (12 ticks par croche)
         const dottedSchedule = [
           { tick: 0,  eighths: 3, tag: "Noire pt. 1" },
           { tick: 36, eighths: 3, tag: "Noire pt. 2" },
@@ -1906,7 +1900,7 @@
       playBtn.classList.add("playing");
 
       endingBtn.disabled = false;
-      endingBtn.textContent = "🏁 Ending";
+      endingBtn.textContent = "Ending";
       endingBtn.classList.remove("ending-queued");
 
       scheduler();
@@ -1931,7 +1925,7 @@
       playBtn.classList.remove("playing");
 
       endingBtn.disabled = true;
-      endingBtn.textContent = "🏁 Ending";
+      endingBtn.textContent = "Ending";
       endingBtn.classList.remove("ending-queued");
 
       document.querySelectorAll(".beat-dot").forEach(d => d.classList.remove("active", "downbeat"));
@@ -1951,7 +1945,7 @@
     endingBtn.addEventListener("click", () => {
       if (!isPlaying || endingRequested) return;
       endingRequested = true;
-      endingBtn.textContent = "⏳ Ending en attente...";
+      endingBtn.textContent = "Ending en attente...";
       endingBtn.classList.add("ending-queued");
     });
 
